@@ -29,7 +29,7 @@
     if (n.nodeType !== 1) return;
     const tag = n.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE') return;
-    for (const a of ATTRS) { if (n.hasAttribute && n.hasAttribute(a)) { if (a === 'value' && !(tag === 'INPUT' && /^(button|submit)$/.test(n.type)) && tag !== 'OPTION') continue; const v = n.getAttribute(a); if (AR.test(v)) n.setAttribute(a, tr(v)); } }
+    for (const a of ATTRS) { if (n.hasAttribute && n.hasAttribute(a)) { if (a === 'value' && !(tag === 'INPUT' && /^(button|submit)$/.test(n.type)) && tag !== 'OPTION') continue; const v = n.getAttribute(a); if (AR.test(v)) { const t = tr(v); if (t !== v) n.setAttribute(a, t); } } }
     for (let c = n.firstChild; c; c = c.nextSibling) node(c);
   }
   function trHtml(h) { // for generated print/export HTML strings
