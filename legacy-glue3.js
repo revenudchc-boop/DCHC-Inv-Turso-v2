@@ -16,6 +16,7 @@ window.mountList = async function (type) {
   _listType = type;
   if (!_listTemplate) _listTemplate = await fetch('list-template.html').then((r) => r.text());
   document.getElementById('view').innerHTML = (window.statCardsHTML ? window.statCardsHTML() : '') + _listTemplate;
+  fillCustomerList();
   currentUser = curUser();
   currentPage = 1; clearSelectedInvoices();
   if (type) { const t = document.getElementById('searchInvoiceType'); if (t) t.value = ''; }
@@ -181,3 +182,13 @@ window.loadLogoFromDrive = () => window.loadLogo();
 window.loadCreditDataFromDrive = async () => { try { const r = await DCHC.api.credits(); creditData = r.credits || []; (r.viewedKeys || []).forEach((k) => viewedInvoices.add(k)); } catch { creditData = []; } };
 const _hs = window.hydrateSelected;
 window.exportSelectedReport = (function (o) { return async function () { if (!selectedInvoices.size) { showNotification('لم يتم تحديد أي فواتير', 'warning'); return; } try { await hydrateSelected(); } catch { return; } hideProgress(); return o.apply(this, arguments); }; })(window.exportSelectedReport);
+
+/** Customer picker of the advanced search: typeahead list of all accounts (one innerHTML write, so it stays fast with thousands). */
+async function fillCustomerList() {
+  try {
+    const list = await accountList();
+    const dl = document.getElementById('searchCustomerList'); if (!dl) return;
+    const e = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    dl.innerHTML = list.map((c) => `<option value="${e(c)}"></option>`).join('');
+  } catch (e) {}
+}

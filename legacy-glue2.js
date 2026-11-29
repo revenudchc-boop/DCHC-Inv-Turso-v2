@@ -77,7 +77,8 @@ async function loadPaymentCustomers() {
   const select = document.getElementById('paymentCustomer');
   select.innerHTML = '<option value="">اختر العميل...</option>';
   const list = await accountList();
-  list.forEach((c) => select.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
+  const _e = (x) => String(x).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  select.insertAdjacentHTML('beforeend', list.map((c) => `<option value="${_e(c)}">${_e(c)}</option>`).join(''));
   if (currentUser.userType !== 'admin' && list.length) { select.value = list[0]; onPaymentCustomerChange(); }
 }
 window.onPaymentCustomerChange = async function () {
