@@ -198,10 +198,15 @@ export class Api {
     this.cookie = null; // only used outside the browser; browsers send the cookie themselves
   }
 
+  _tok() { try { return (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('dchc_tok')) || ''; } catch { return ''; } }
+  _setTok(t) { try { if (typeof sessionStorage === 'undefined') return; t ? sessionStorage.setItem('dchc_tok', t) : sessionStorage.removeItem('dchc_tok'); } catch {} }
+
   async call(path, { method = 'GET', body, raw = false } = {}) {
     const headers = {};
     if (body) headers['Content-Type'] = 'application/json';
     if (this.cookie) headers.Cookie = this.cookie;
+    const tok = this._tok();
+    if (tok) headers.Authorization = 'Bearer ' + tok;
     const res = await fetch(this.base + path, {
       method,
       credentials: 'include',
@@ -211,6 +216,8 @@ export class Api {
     const setCookie = res.headers.get('set-cookie');
     if (setCookie) this.cookie = setCookie.split(';')[0];
     const data = raw ? await res.text() : await res.json().catch(() => ({}));
+    if (path === '/api/login' || path === '/api/guest') { if (res.ok && data && data.token) this._setTok(data.token); }
+    if (path === '/api/logout') this._setTok('');
     if (!res.ok) {
       const err = new Error(data?.error || `HTTP ${res.status}`);
       err.status = res.status;
