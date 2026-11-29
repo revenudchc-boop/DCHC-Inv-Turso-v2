@@ -644,6 +644,36 @@ async function loadUsers() {
   }
 }
 
+
+/* ---- chips input: type or paste a value, Enter / comma / semicolon / "+" adds it, x removes it ---- */
+const CHIPS = {};
+function chipsHtml(id, values, label, placeholder, listId) {
+  CHIPS[id] = [...new Set((values || []).map((x) => String(x).trim()).filter(Boolean))];
+  return `<div class="search-field"><label>${label}</label>
+    <div class="chips-box" id="${id}Box"><span id="${id}Chips"></span>
+      <input id="${id}In" class="chips-in" placeholder="${placeholder}" ${listId ? `list="${listId}"` : ''} autocomplete="off">
+      <button type="button" class="btn btn-outline btn-sm" id="${id}Add" title="إضافة">+ إضافة</button></div></div>`;
+}
+function chipsDraw(id) {
+  const box = $('#' + id + 'Chips'); if (!box) return;
+  box.innerHTML = CHIPS[id].map((v, i) => `<span class="chip">${esc(v)}<b data-rm="${i}" title="حذف">&times;</b></span>`).join('');
+  box.querySelectorAll('[data-rm]').forEach((b) => (b.onclick = () => { CHIPS[id].splice(Number(b.dataset.rm), 1); chipsDraw(id); }));
+}
+function chipsAdd(id, text) {
+  String(text || '').split(/[,;\n\t]+/).map((x) => x.trim()).filter(Boolean).forEach((v) => { if (!CHIPS[id].some((x) => x.toLowerCase() === v.toLowerCase())) CHIPS[id].push(v); });
+  chipsDraw(id);
+}
+function chipsWire(id) {
+  const inp = $('#' + id + 'In');
+  const flush = () => { if (inp.value.trim()) { chipsAdd(id, inp.value); inp.value = ''; } };
+  inp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ',' || e.key === ';') { e.preventDefault(); flush(); } else if (e.key === 'Backspace' && !inp.value && CHIPS[id].length) { CHIPS[id].pop(); chipsDraw(id); } };
+  inp.onchange = flush; inp.onpaste = () => setTimeout(flush, 0);
+  $('#' + id + 'Add').onclick = () => { flush(); inp.focus(); };
+  chipsDraw(id);
+}
+window.DCHC_chips = { html: (...x) => chipsHtml(...x), wire: (id) => chipsWire(id), get: (id) => chipsGet(id) };
+function chipsGet(id) { const inp = $('#' + id + 'In'); if (inp && inp.value.trim()) { chipsAdd(id, inp.value); inp.value = ''; } return CHIPS[id].slice(); }
+
 function userForm(u) {
   const isNew = !u;
   const v = (k, d = '') => esc(u && u[k] != null ? u[k] : d);
@@ -663,9 +693,9 @@ function userForm(u) {
         <option value="disabled" ${u && u.status === 'disabled' ? 'selected' : ''}>موقوف</option></select></div>
       <div class="search-field"><label>الرقم الضريبي</label><input id="uTax" value="${v('taxNumber')}"></div>
       <div class="search-field"><label>عميل العقد</label><input id="uContract" value="${v('contractCustomerId')}"></div>
-      <div class="search-field"><label>عملاء إضافيون (مفصولون بفاصلة)</label><input id="uCustIds" value="${esc(((u && u.customerIds) || []).join(', '))}"></div>
-      <div class="search-field"><label>بريد إضافي (مفصول بفاصلة)</label><input id="uAddEmails" value="${esc(((u && u.additionalEmails) || []).join(', '))}"></div>
-    </div>`, [
+      ${chipsHtml('uCustIds', u && u.customerIds, 'العملاء المرتبطون (اكتب للبحث ثم Enter)', 'اسم العميل...', 'custList')}
+      ${chipsHtml('uAddEmails', u && u.additionalEmails, 'بريد إضافي', 'name@example.com', '')}
+    </div><datalist id="custList"></datalist>`, [
     { label: 'حفظ', cls: 'btn-primary', onClick: async () => {
       const body = {
         id: u ? u.id : undefined,
@@ -679,8 +709,8 @@ function userForm(u) {
         language: (u && u.language) || null,
         taxNumber: $('#uTax').value.trim() || null,
         contractCustomerId: $('#uContract').value.trim() || null,
-        customerIds: $('#uCustIds').value.split(',').map((s) => s.trim()).filter(Boolean),
-        additionalEmails: $('#uAddEmails').value.split(',').map((s) => s.trim()).filter(Boolean),
+        customerIds: chipsGet('uCustIds'),
+        additionalEmails: chipsGet('uAddEmails'),
       };
       if (!body.username) return alert('اسم المستخدم مطلوب');
       if (isNew && !body.password) return alert('كلمة المرور مطلوبة لمستخدم جديد');
@@ -691,6 +721,8 @@ function userForm(u) {
       } catch (e) { alert('فشل الحفظ: ' + e.message); }
     } },
   ]);
+  chipsWire('uCustIds'); chipsWire('uAddEmails');
+  (async () => { try { const list = (await api.accounts()).accounts || []; const dl = $('#custList'); if (dl) dl.innerHTML = list.map((c) => `<option value="${esc(c)}">`).join(''); } catch {} })();
 }
 
 async function deleteUser(u) {

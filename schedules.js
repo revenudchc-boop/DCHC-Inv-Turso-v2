@@ -53,7 +53,7 @@
       <div class="search-grid">${FIELDS.map(([k, l, t]) => `<div class="search-field"><label>${l}</label><input id="f_${k}" type="${t || 'text'}" value="${esc(x.params[k] || '')}"></div>`).join('')}
         <div class="search-field"><label>نوع الفاتورة</label><select id="f_type"><option value="">الكل</option><option value="cash">نقدي</option><option value="postponed">آجل</option></select></div></div>
       <div class="search-field"><label>التاريخ</label><select id="fRel">${Object.entries(REL).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></div>
-      <div class="search-field"><label>الإيميلات (مفصولة بفاصلة)</label><input id="fRec" value="${esc(x.recipients.join(', '))}"></div>
+      ${window.DCHC_chips.html('fRec', x.recipients, 'الإيميلات (اكتب ثم Enter)', 'name@example.com', '')}
       <div class="search-grid"><div class="search-field"><label>الساعة (توقيت القاهرة)</label><input id="fTime" type="time" value="${esc(x.time)}"></div>
         <div class="search-field"><label>الصيغة</label><select id="fFmt"><option value="xlsx">Excel</option><option value="pdf">PDF</option></select></div></div>
       <label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="fOn" ${x.enabled ? 'checked' : ''}> مفعّل (لن يُرسل شيء طالما الإرسال متوقف)</label>
@@ -62,9 +62,10 @@
     document.body.appendChild(d);
     d.querySelector('#f_type').value = x.params.type || ''; d.querySelector('#fRel').value = x.relative; d.querySelector('#fFmt').value = x.format;
     d.querySelector('#schX').onclick = () => d.remove();
+    window.DCHC_chips.wire('fRec');
     const collect = () => {
       const params = {}; [...FIELDS.map((f) => f[0]), 'type'].forEach((k) => { const v = d.querySelector('#f_' + k).value.trim(); if (v) params[k] = v; });
-      return { id: x.id, name: d.querySelector('#fName').value, params, relative: d.querySelector('#fRel').value, recipients: d.querySelector('#fRec').value.split(/[,;\s]+/).filter(Boolean), format: d.querySelector('#fFmt').value, time: d.querySelector('#fTime').value, enabled: d.querySelector('#fOn').checked };
+      return { id: x.id, name: d.querySelector('#fName').value, params, relative: d.querySelector('#fRel').value, recipients: window.DCHC_chips.get('fRec'), format: d.querySelector('#fFmt').value, time: d.querySelector('#fTime').value, enabled: d.querySelector('#fOn').checked };
     };
     d.querySelector('#fPre').onclick = async () => {
       const c = collect(); const box = d.querySelector('#fPrev'); box.textContent = '...';

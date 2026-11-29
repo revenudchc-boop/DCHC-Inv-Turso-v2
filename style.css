@@ -3387,3 +3387,9 @@ body > div[style*="position: absolute"][style*="left: -9999px"] .grand-total-row
 body.qr-mode [onclick^="navigateInvoice"], body.qr-mode #invoiceModal .close-button, body.qr-mode .lang-toggle { display: none !important; }
 body.qr-mode { background: #f0f2f5; }
 body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { display: none !important; }
+
+.chips-box { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px; border:1px solid var(--border, #cbd5e1); border-radius:8px; min-height:42px; }
+.chips-box .chips-in { flex:1; min-width:140px; border:none !important; outline:none; background:transparent; padding:6px; box-shadow:none !important; }
+.chip { display:inline-flex; align-items:center; gap:6px; background:#4361ee22; color:inherit; border:1px solid #4361ee66; border-radius:999px; padding:3px 6px 3px 10px; font-size:.9em; }
+.chip b { cursor:pointer; font-size:1.2em; line-height:1; opacity:.7; padding:0 4px; }
+.chip b:hover { opacity:1; color:#ef4444; }

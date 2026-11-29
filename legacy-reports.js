@@ -28,7 +28,7 @@ function __tot(map) { const t = {}; map.forEach(m => Object.keys(m.cur || {}).fo
 function __rank(m) { const e = m.cur || {}; return (e.EGP ? e.EGP.total : 0) + (e.USAD ? e.USAD.total * 48.0215 : 0); } // ordering only, never shown
 async function generateDailyReport() {
     const __g = await window.__reportGroups('daily');
-    document.getElementById('reportTitle').textContent = 'التقارير اليومية';
+    { const __t = document.getElementById('reportTitle'); if (!__t) return; __t.textContent = 'التقارير اليومية'; }
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const daily = new Map();
     __g.forEach(x => { const f = x.key ? new Date(x.key).toLocaleDateString('ar-EG') : 'غير محدد'; const m = daily.get(f) || {}; __cur(x, m); daily.set(f, m); });
@@ -44,7 +44,7 @@ async function generateDailyReport() {
 
 async function generateMonthlyReport() {
     const __g = await window.__reportGroups('monthly');
-    document.getElementById('reportTitle').textContent = 'التقارير الشهرية';
+    { const __t = document.getElementById('reportTitle'); if (!__t) return; __t.textContent = 'التقارير الشهرية'; }
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const monthly = new Map();
     __g.forEach(x => { const d = x.key ? new Date(x.key + '-01') : new Date(); const m = monthly.get(x.key || '-') || { name: d.toLocaleDateString('ar-EG', { year:'numeric', month:'long' }) }; __cur(x, m); monthly.set(x.key || '-', m); });
@@ -60,7 +60,7 @@ async function generateMonthlyReport() {
 
 async function generateCustomerReport() {
     const __g = await window.__reportGroups('customer');
-    document.getElementById('reportTitle').textContent = 'تقارير العملاء';
+    { const __t = document.getElementById('reportTitle'); if (!__t) return; __t.textContent = 'تقارير العملاء'; }
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const cust = new Map();
     __g.forEach(x => { const k = x.key || 'غير معروف'; const m = cust.get(k) || {}; __cur(x, m); cust.set(k, m); });
@@ -76,7 +76,7 @@ async function generateCustomerReport() {
 
 async function generateVesselReport() {
     const __g = await window.__reportGroups('vessel');
-    document.getElementById('reportTitle').textContent = 'تقارير السفن';
+    { const __t = document.getElementById('reportTitle'); if (!__t) return; __t.textContent = 'تقارير السفن'; }
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const vessel = new Map();
     __g.forEach(x => { const k = x.key || 'غير معروف'; const m = vessel.get(k) || {}; __cur(x, m); vessel.set(k, m); });
