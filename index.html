@@ -6,6 +6,7 @@
 <title>نظام الفواتير | DCHC</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 <link rel="stylesheet" href="style.css">
+<script src="i18n-en.js"></script>
 </head>
 <body class="dark-mode">
 
@@ -36,6 +37,7 @@
     <a href="#payments" data-nav="payments" data-user="1"><i class="fas fa-money-check-alt"></i> السدادات</a>
     <a href="#" data-user="1" onclick="openPaymentModal();return false;"><i class="fas fa-plus-circle"></i> تسجيل سداد</a>
     <a href="#" data-admin="1" style="display:none;" onclick="openOpeningBalanceModal();return false;"><i class="fas fa-balance-scale"></i> رصيد افتتاحي</a>
+    <a href="https://markingdchc.github.io/marking.dchc/" target="_blank" rel="noopener noreferrer" id="sidebarStorageLink"><i class="fas fa-warehouse"></i> بيان التخزين <i class="fas fa-external-link-alt" style="font-size:0.7em;opacity:0.6;margin-inline-start:auto;"></i></a>
     <a href="#reports" data-nav="reports"><i class="fas fa-chart-line"></i> التقارير</a>
     <div class="nav-section" id="adminSection" style="display:none;">إدارة</div>
     <a href="#admin/files" data-nav="admin-files" data-admin="1" style="display:none;"><i class="fas fa-database"></i> ملفات البيانات</a>
@@ -50,6 +52,7 @@
 <!-- ==================== شاشة تسجيل الدخول ==================== -->
 <div id="loginScreen" class="login-screen">
   <div class="login-container">
+    <div style="text-align:center;margin-bottom:8px"><button class="btn btn-outline btn-sm lang-toggle" type="button" title="Language / اللغة">English</button></div>
     <div class="login-header">
       <div class="logo"><i class="fas fa-ship"></i></div>
       <h2>نظام الفواتير المتقدم</h2>
@@ -96,6 +99,7 @@
       <p id="pageSubtitle"></p>
     </div>
     <div class="topbar-right">
+      <button class="btn btn-outline btn-sm lang-toggle" type="button" title="Language / اللغة">English</button>
       <button class="btn btn-outline btn-sm theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
     </div>
   </div>

@@ -83,3 +83,21 @@
     refreshBell(); applyRefresh();
   });
 })();
+
+window.printStatement = function () {
+  const content = document.getElementById('statementBody');
+  if (!content || !content.innerHTML.trim()) { showNotification('لا يوجد كشف حساب للطباعة', 'error'); return; }
+  const g = (id) => (document.getElementById(id) || {}).value || '';
+  const accountId = g('statementAccount'), from = g('statementDateFrom'), to = g('statementDateTo');
+  const w = window.open('', '_blank', 'width=1100,height=800');
+  if (!w) return;
+  w.document.write(`<html dir="rtl"><head><meta charset="UTF-8"><title>كشف حساب - ${accountId}</title>
+<style>body{font-family:Cairo,Arial,sans-serif;padding:20px;direction:rtl}table{width:100%;border-collapse:collapse;margin-top:10px}th{background:#1e3c72;color:#fff;padding:10px;text-align:right}td{padding:8px;border-bottom:1px solid #ddd}h3,h4{color:#1e3c72}.footer{margin-top:20px;text-align:center;font-size:.8em;color:#666}@media print{body{padding:0}}</style></head><body>
+<h3>شركة دمياط لتداول الحاويات و البضائع</h3><h4>كشف حساب: ${accountId}</h4>
+<p>تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}</p>
+${from || to ? `<p>الفترة: ${from || 'البداية'} إلى ${to || 'النهاية'}</p>` : ''}
+${content.innerHTML}
+<div class="footer"><p>شكراً لتعاملكم مع شركة دمياط لتداول الحاويات و البضائع</p></div>
+<script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.close();
+};

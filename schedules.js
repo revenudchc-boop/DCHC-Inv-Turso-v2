@@ -13,8 +13,22 @@
       <div id="schList"><div class="no-data">جارٍ التحميل…</div></div></div></div>
       <div class="card" style="margin-top:14px"><div class="card-header"><h3>سجل التشغيل</h3></div><div class="card-body" id="schOutbox"></div></div>`;
     document.getElementById('schNew').onclick = () => form(null);
+    view.insertAdjacentHTML('beforeend', `<div class="card" style="margin-top:14px"><div class="card-header"><h3><i class="fas fa-bell"></i> إشعارات الفواتير الجديدة (تجربة فقط)</h3></div><div class="card-body">
+      <div style="padding:10px;border-radius:8px;background:rgba(245,158,11,.15);margin-bottom:12px"><i class="fas fa-lock"></i> الإرسال متوقف. هذه معاينة لما <b>كان سيُرسل</b> للعملاء وللإدارة عند وصول فواتير أو إشعارات خصم جديدة. لا يتم إرسال أي شيء.</div>
+      <button class="btn btn-primary" id="ntRun"><i class="fas fa-play"></i> فحص الآن (تجربة)</button> <span id="ntMsg" style="margin-inline-start:10px"></span>
+      <div id="ntList" style="margin-top:12px"></div></div></div>`);
+    document.getElementById('ntRun').onclick = async () => { const m = document.getElementById('ntMsg'); m.textContent = '...'; try { const r = await api().call('/api/admin/notify/run', { method: 'POST' }); m.textContent = `تم: ${r.customerEmails} رسالة عميل مجهزة، لم يُرسل شيء`; ntLoad(); } catch (e) { m.textContent = e.message; } };
     await load();
+    ntLoad();
   };
+
+  const KIND = { invoice_customer: 'فواتير جديدة للعميل (بريد)', credit_customer: 'إشعار خصم للعميل (بريد)', invoice_admin_email: 'تقرير الفواتير للإدارة (بريد)', credit_admin_email: 'تقرير الخصم للإدارة (بريد)', invoice_admin_telegram: 'ملخص الفواتير (تيليجرام)', credit_admin_telegram: 'ملخص الخصم (تيليجرام)' };
+  async function ntLoad() {
+    const r = await api().call('/api/admin/notify');
+    const box = document.getElementById('ntList');
+    if (!box) return;
+    box.innerHTML = r.rows.length ? `<div class="table-responsive"><table class="data-table"><thead><tr><th>الوقت</th><th>النوع</th><th>المستخدم</th><th>إلى</th><th>العدد</th><th>الحالة</th></tr></thead><tbody>${r.rows.map((x) => `<tr><td>${esc(new Date(x.createdAt).toLocaleString('ar-EG'))}</td><td>${esc(KIND[x.kind] || x.kind)}</td><td>${esc(x.username || '')}</td><td>${esc(x.recipients.join(', '))}</td><td>${esc(x.payload.count != null ? x.payload.count : x.payload.total)}</td><td>لم يُرسل (تجربة)</td></tr>`).join('')}</tbody></table></div>` : '<div class="no-data">لا توجد إشعارات بعد. اضغط فحص الآن. التشغيل الأول يحفظ آخر رقم فقط.</div>';
+  }
 
   async function load() {
     const [s, o] = await Promise.all([call(''), call('/outbox')]);

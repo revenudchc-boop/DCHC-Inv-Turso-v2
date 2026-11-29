@@ -231,6 +231,11 @@ export class Api {
     const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v !== '' && v !== null && v !== undefined));
     return this.call(`/api/invoices?${q}`);
   }
+  async publicInvoice(inv, draft) {
+    const res = await fetch(this.base + `/api/public-invoice?invoice=${encodeURIComponent(inv)}${draft ? '&draft=' + encodeURIComponent(draft) : ''}`, { credentials: 'omit' });
+    if (!res.ok) throw new Error('not found');
+    return res.json();
+  }
   invoice(finalNumber) { return this.call(`/api/invoices/${encodeURIComponent(finalNumber)}`); }
   containers(number) { return this.call(`/api/containers/${encodeURIComponent(number)}`); }
   containerLookup(list) { return this.call('/api/containers/lookup', { method: 'POST', body: { list } }); }
@@ -249,15 +254,18 @@ export class Api {
   paymentAction(body) { return this.call('/api/payments', { method: 'POST', body }); }
   paymentFiles(paymentId, fileId) { return this.call('/api/payment-files?payment=' + encodeURIComponent(paymentId) + (fileId ? '&file=' + encodeURIComponent(fileId) : '')); }
   async importCredits(credits, { chunkSize = 100 } = {}) {
+    const t = { new: 0, changed: 0, unchanged: 0 };
     for (let i = 0; i < credits.length; i += chunkSize) {
-      await this.call('/api/admin/credits', { method: 'POST', body: { first: i === 0, credits: credits.slice(i, i + chunkSize) } });
+      const r = await this.call('/api/admin/credits', { method: 'POST', body: { credits: credits.slice(i, i + chunkSize) } });
+      t.new += r.new || 0; t.changed += r.changed || 0; t.unchanged += r.unchanged || 0;
     }
-    return { credits: credits.length };
+    return { credits: credits.length, ...t };
   }
   // admin
   files() { return this.call('/api/admin/files'); }
   users() { return this.call('/api/admin/users'); }
   saveUser(user) { return this.call('/api/admin/users', { method: 'POST', body: user }); }
+  importUsers(users, mode, overwritePasswords) { return this.call('/api/admin/users/import', { method: 'POST', body: { users, mode, overwritePasswords } }); }
   deleteUser(id) { return this.call(`/api/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' }); }
 
   /**
@@ -267,6 +275,7 @@ export class Api {
   async importFile(meta, invoices, { chunkSize = 25, onProgress, signal } = {}) {
     const chunks = Math.ceil(invoices.length / chunkSize);
     let done = 0;
+    const totals = { new: 0, changed: 0, unchanged: 0 };
     for (let i = 0; i < invoices.length; i += chunkSize) {
       if (signal?.aborted) throw new Error('cancelled');
       const slice = invoices.slice(i, i + chunkSize);
@@ -275,9 +284,10 @@ export class Api {
         body: { file: meta, chunk: { index: done, total: chunks }, invoices: slice, last: i + chunkSize >= invoices.length },
       });
       done++;
-      onProgress?.({ done, total: chunks, invoices: Math.min(i + chunkSize, invoices.length), server: res });
+      if (res && res.skipped !== true) { totals.new += res.new || 0; totals.changed += res.changed || 0; totals.unchanged += res.unchanged || 0; }
+      onProgress?.({ done, total: chunks, totals, invoices: Math.min(i + chunkSize, invoices.length), server: res });
     }
-    return { chunks: done, invoices: invoices.length };
+    return { chunks: done, invoices: invoices.length, ...totals };
   }
 }
 

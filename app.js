@@ -26,6 +26,7 @@ function showLogin(msg, kind = 'error') {
 
 function showApp() {
   window.DCHC = { api, me: ME };
+  if (window.DCHC_i18n) window.DCHC_i18n.onMe(ME);
   if (window.initNewsBar) window.initNewsBar();
   window.dispatchEvent(new Event('dchc:app-ready'));
   $('#loginScreen').style.display = 'none';
@@ -441,6 +442,19 @@ function renderReports() {
 
 async function renderAdminFiles() {
   $('#view').innerHTML = `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-header"><h3><i class="fas fa-robot"></i> الرفع التلقائي من الكمبيوتر</h3></div>
+    <div class="card-body">
+      <small class="form-text">رمز خاص يسمح برفع الملفات فقط (لا يقرأ أي بيانات). يظهر مرة واحدة عند الإنشاء. إنشاء رمز جديد يلغي القديم.</small>
+      <div class="search-actions" style="margin-top:8px">
+        <button class="btn btn-primary btn-sm" id="upTokCreate"><i class="fas fa-key"></i> إنشاء رمز رفع</button>
+        <button class="btn btn-outline btn-sm" id="upTokRevoke"><i class="fas fa-ban"></i> إلغاء الرمز</button>
+        <span id="upTokState" class="form-text"></span>
+      </div>
+      <div id="upTokShow" style="display:none;margin-top:8px"><code id="upTokVal" style="user-select:all;word-break:break-all"></code></div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="card-header"><h3><i class="fas fa-upload"></i> رفع ملفات البيانات (XML)</h3></div>
     <div class="card-body">
@@ -463,6 +477,17 @@ async function renderAdminFiles() {
     <div class="card-body"><div id="filesBox"><div class="no-data">جارٍ التحميل…</div></div></div>
   </div>`;
 
+  (async () => {
+    const st = $('#upTokState');
+    const refresh = async () => { try { const r = await api.call('/api/admin/upload-token', { method: 'POST', body: { action: 'status' } }); st.textContent = r.active ? 'الرمز مفعّل' : 'لا يوجد رمز'; } catch { st.textContent = ''; } };
+    refresh();
+    $('#upTokCreate').onclick = async () => {
+      if (!confirm('إنشاء رمز جديد؟ سيتوقف الرمز القديم.')) return;
+      const r = await api.call('/api/admin/upload-token', { method: 'POST', body: { action: 'create' } });
+      $('#upTokVal').textContent = r.token; $('#upTokShow').style.display = 'block'; refresh();
+    };
+    $('#upTokRevoke').onclick = async () => { if (!confirm('إلغاء رمز الرفع؟')) return; await api.call('/api/admin/upload-token', { method: 'POST', body: { action: 'revoke' } }); $('#upTokShow').style.display = 'none'; refresh(); };
+  })();
   $('#refreshFiles').onclick = loadFiles;
   $('#uploadBtn').onclick = doUpload;
   await loadFiles();
@@ -516,7 +541,7 @@ function log(msg, kind = 'info') {
 }
 
 async function doUpload() {
-  const input = $('#fileInput');
+    const input = $('#fileInput');
   const files = [...(input.files || [])];
   if (!files.length) return log('اختر ملفًا أولًا', 'error');
   const dry = $('#dryRun').checked;
@@ -548,7 +573,7 @@ async function doUpload() {
         },
       });
       if (res.skipped) log(`${f.name}: موجود مسبقًا بنفس البصمة (${res.file}) — تم التخطي`, 'info');
-      else log(`${f.name}: تم الرفع (${res.chunks} دفعة) في ${((Date.now() - started) / 1000).toFixed(1)}ث`, 'success');
+      else log(`${f.name}: جديد ${res.new}، معدّل ${res.changed}، بدون تغيير (تم تخطيه) ${res.unchanged} — في ${((Date.now() - started) / 1000).toFixed(1)}ث`, 'success');
     }
     await loadFiles();
   } catch (e) {
@@ -564,11 +589,35 @@ async function renderAdminUsers() {
   $('#view').innerHTML = `
   <div class="card">
     <div class="card-header"><h3><i class="fas fa-users"></i> المستخدمون</h3>
-      <button class="btn btn-primary btn-sm" id="newUser"><i class="fas fa-plus"></i> مستخدم جديد</button></div>
+      <span><button class="btn btn-outline btn-sm" id="importUsers"><i class="fas fa-file-import"></i> استيراد من الملف القديم</button>
+      <button class="btn btn-primary btn-sm" id="newUser"><i class="fas fa-plus"></i> مستخدم جديد</button></span></div>
     <div class="card-body"><div id="usersBox"><div class="no-data">جارٍ التحميل…</div></div></div>
   </div>`;
   $('#newUser').onclick = () => userForm(null);
+  $('#importUsers').onclick = importUsersDialog;
   await loadUsers();
+}
+
+/** Import the old users file (JSON saved from Google Drive). The file is read in the browser and sent to the server 10 users at a time; nothing is shown except counts. */
+function importUsersDialog() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,.txt,application/json';
+  inp.onchange = async () => {
+    try {
+      let users = JSON.parse(await inp.files[0].text());
+      if (users && !Array.isArray(users) && Array.isArray(users.users)) users = users.users;
+      if (!Array.isArray(users) || !users.length) throw new Error('الملف ليس قائمة مستخدمين');
+      const update = confirm(`عدد المستخدمين في الملف: ${users.length}\nموافق = إنشاء الجدد وتحديث بيانات الموجودين (بدون تغيير كلمات مرورهم)\nإلغاء = إنشاء الجدد فقط`);
+      const t = { created: 0, updated: 0, skipped: 0, invalid: 0, passwordsNeedReset: 0 };
+      for (let i = 0; i < users.length; i += 10) {
+        const r = await api.importUsers(users.slice(i, i + 10), update ? 'update' : 'create', false);
+        for (const k of Object.keys(t)) t[k] += r[k] || 0;
+      }
+      alert(`تم: جديد ${t.created}، محدّث ${t.updated}، متجاهل ${t.skipped}، غير صالح ${t.invalid}، يحتاج إعادة تعيين كلمة المرور ${t.passwordsNeedReset}`);
+      await loadUsers();
+    } catch (e) { alert('فشل الاستيراد: ' + e.message); }
+  };
+  inp.click();
 }
 
 async function loadUsers() {
@@ -579,7 +628,7 @@ async function loadUsers() {
       <thead><tr><th>المستخدم</th><th>البريد</th><th>النوع</th><th>الحالة</th><th>الرقم الضريبي</th><th>عميل العقد</th><th>آخر دخول</th><th></th></tr></thead>
       <tbody>${r.rows.map((u) => `<tr>
         <td><strong>${esc(u.username)}</strong></td><td>${esc(u.email || '')}</td>
-        <td><span class="status-badge">${u.userType === 'admin' ? 'مدير' : 'عميل'}</span></td>
+        <td><span class="status-badge">${{ admin: 'مدير', accountant: 'محاسب' }[u.userType] || 'عميل'}</span></td>
         <td>${u.status === 'active' ? 'نشط' : esc(u.status)}</td>
         <td>${esc(u.taxNumber || '')}</td><td>${esc(u.contractCustomerId || '')}</td>
         <td>${esc((u.lastLogin || '').slice(0, 10))}</td>
@@ -605,7 +654,10 @@ function userForm(u) {
       <div class="search-field"><label>كلمة المرور ${isNew ? '*' : '(اتركها فارغة للإبقاء)'}</label><input id="uPass" type="password" autocomplete="new-password"></div>
       <div class="search-field"><label>النوع</label><select id="uType">
         <option value="customer" ${u && u.userType === 'customer' ? 'selected' : ''}>عميل</option>
+        <option value="accountant" ${u && u.userType === 'accountant' ? 'selected' : ''}>محاسب</option>
         <option value="admin" ${u && u.userType === 'admin' ? 'selected' : ''}>مدير</option></select></div>
+      <div class="search-field"><label>تاريخ بداية الكشف (YYYY-MM-DD)</label><input id="uStart" value="${v('startDate')}"></div>
+      <div class="search-field"><label>معرّف تيليجرام (غير مفعّل)</label><input id="uTg" value="${v('telegramChatId')}"></div>
       <div class="search-field"><label>الحالة</label><select id="uStatus">
         <option value="active" ${!u || u.status === 'active' ? 'selected' : ''}>نشط</option>
         <option value="disabled" ${u && u.status === 'disabled' ? 'selected' : ''}>موقوف</option></select></div>
@@ -622,6 +674,9 @@ function userForm(u) {
         password: $('#uPass').value || undefined,
         userType: $('#uType').value,
         status: $('#uStatus').value,
+        startDate: $('#uStart').value.trim() || null,
+        telegramChatId: $('#uTg').value.trim(),
+        language: (u && u.language) || null,
         taxNumber: $('#uTax').value.trim() || null,
         contractCustomerId: $('#uContract').value.trim() || null,
         customerIds: $('#uCustIds').value.split(',').map((s) => s.trim()).filter(Boolean),
@@ -687,7 +742,23 @@ $$('[data-login-tab]').forEach((b) => (b.onclick = () => {
 }));
 window.addEventListener('hashchange', route);
 
+async function bootQR(inv, draft) {
+  document.body.classList.add('qr-mode');
+  window.DCHC = { api, me: { kind: 'qr', userType: 'customer' } };
+  window.__qrMode = true;
+  $('#loginScreen').style.display = 'none';
+  $('#mainApp').style.display = 'none';
+  const sb = document.getElementById('sidebar'); if (sb) sb.style.display = 'none';
+  try {
+    const d = await api.publicInvoice(inv, draft);
+    window.openLegacyInvoice(d);
+  } catch (e) {
+    document.body.insertAdjacentHTML('beforeend', '<div id="qrErr" style="position:fixed;inset:0;background:#f0f2f5;color:#222;padding:60px 20px;text-align:center;font-family:Cairo,sans-serif;z-index:2000000" dir="rtl"><h2>الفاتورة غير موجودة</h2><p>تأكد من رقم الفاتورة في الرابط.</p></div>');
+  }
+}
 (async function boot() {
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('invoice')) return bootQR(qp.get('invoice'), qp.get('draft') || '');
   try {
     ME = await api.me();
     showApp();
