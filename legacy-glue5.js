@@ -101,3 +101,13 @@ ${content.innerHTML}
 <script>window.onload=function(){window.print()}<\/script></body></html>`);
   w.document.close();
 };
+
+window.toggleAdvancedSearch = function () {
+  const body = document.getElementById('advancedSearchBody');
+  const icon = document.getElementById('searchToggleIcon');
+  if (!body) return;
+  const open = body.classList.contains('show');
+  body.classList.toggle('show', !open);
+  body.style.display = open ? 'none' : 'block';
+  if (icon) icon.style.transform = open ? 'rotate(0)' : 'rotate(180deg)';
+};
