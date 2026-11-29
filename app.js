@@ -50,7 +50,7 @@ async function doLogin() {
     ME = await api.me();
     showApp();
   } catch (e) {
-    showLogin(e.message === 'invalid credentials' ? 'بيانات الدخول غير صحيحة' : 'تعذر تسجيل الدخول: ' + e.message);
+    showLogin(e.message === 'invalid credentials' ? 'بيانات الدخول غير صحيحة' : /too many/.test(e.message) ? 'محاولات كثيرة خاطئة. حاول مرة أخرى بعد 15 دقيقة.' : 'تعذر تسجيل الدخول: ' + e.message);
   }
 }
 

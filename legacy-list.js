@@ -233,19 +233,19 @@ window.driveFilesList = [];
 // ============================================
 // إعدادات Web App للمزامنة
 // ============================================
-const SYNC_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbwhI-WpSqD2jmS0-dENEDACYFYV9JiS5r0snG0haJqtBJTSROXrtBHmHOY5-_5c_Pf9/exec';
+const SYNC_WEB_APP_URL = '';
 // إعدادات التخزين السحابي لحالة المعاينة (Google Apps Script)
-const VIEWED_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbwXfSeRg3JAxsgCTDedaspLe9SVEAn5gpInrs-TLGkbgq9599UOhXRQX2DR3cjW7X0R1A/exec';
+const VIEWED_CLOUD_URL = '';
 // إعدادات نظام السدادات (Google Apps Script)
-const PAYMENTS_API_URL = 'https://script.google.com/macros/s/AKfycbzy9GqPotfkBmVcbBqQsqcyUEGSoTkGGxZDiEi8qjvX4yoxW6BgAGC83KI3xYDJMSDn/exec';
+const PAYMENTS_API_URL = '';
 
 // ============================================
 // 
 // ============================================
-const SECRET_KEY = atob('RENIQ19TRUNVUkVfMjAyNA==');
+const SECRET_KEY = '';
 
 // رابط Apps Script مع المفتاح المشفر
-const USERS_SCRIPT_URL = `https://script.google.com/macros/s/AKfycbxNNFfi5IEWDZ4kgSEHmM_gbIJxjOx15r71BZ0dSliXLrW_itIpwvNwsGi_MiWevbmdZQ/exec?key=${SECRET_KEY}`;
+const USERS_SCRIPT_URL = '';
 
 // ============================================
 //
@@ -253,7 +253,7 @@ const USERS_SCRIPT_URL = `https://script.google.com/macros/s/AKfycbxNNFfi5IEWDZ4
 
 
 // رابط Google Apps Script مع المفتاح المشفر
-const CREDIT_SCRIPT_URL = `https://script.google.com/macros/s/AKfycbywHRk2AQt89heasHtGgdASUp686Oehzg6zH838fPpaN38T-bwqjQtXDZ7wvyL54MKVRA/exec?key=${SECRET_KEY}`;
+const CREDIT_SCRIPT_URL = '';
 
 // متغيرات نظام السدادات
 
