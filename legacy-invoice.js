@@ -783,7 +783,7 @@ if (isPostponed) {
         <div class="invoice-container" id="invoicePrint" style="max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
             ${printStyles}
             
-            <div class="invoice-company-header" style="display: flex; align-items: center; justify-content: space-between; background: #fff; color: #1a1a1a; border: 2px solid #1e3c72; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px;">
+            <div class="invoice-company-header" style="display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #4361ee, #3f37c9); color: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px;">
                 <div style="display: flex; align-items: center; gap: 15px;">
                     <div class="company-logo-container" style="width: 80px; height: 80px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #ffd700; overflow: hidden; padding: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
                         ${logoSrc ? 
@@ -792,12 +792,12 @@ if (isPostponed) {
                         }
                     </div>
                     <div>
-                        <h2 style="color: #1e3c72; margin: 0 0 3px; font-size: 1.2em;">${COMPANY_INFO.name}</h2>
+                        <h2 style="color: #fff; margin: 0 0 3px; font-size: 1.2em;">${COMPANY_INFO.name}</h2>
                         <p style="margin: 0 0 5px; opacity: 0.9; font-size: 0.8em;">${COMPANY_INFO.nameEn}</p>
                         <div style="display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.7em;">
-                            <span><i class="fas fa-map-marker-alt" style="color: #1e3c72;"></i> ${COMPANY_INFO.address}</span>
-                            <span><i class="fas fa-phone" style="color: #1e3c72;"></i> ${COMPANY_INFO.phone}</span>
-                            <span><i class="fas fa-building" style="color: #1e3c72;"></i> ضريبي: ${COMPANY_INFO.taxNumber}</span>
+                            <span><i class="fas fa-map-marker-alt" style="color: #fff;"></i> ${COMPANY_INFO.address}</span>
+                            <span><i class="fas fa-phone" style="color: #fff;"></i> ${COMPANY_INFO.phone}</span>
+                            <span><i class="fas fa-building" style="color: #fff;"></i> ضريبي: ${COMPANY_INFO.taxNumber}</span>
                         </div>
                     </div>
                 </div>
@@ -805,9 +805,9 @@ if (isPostponed) {
                 <div id="qrcode-container-${inv['final-number']}" style="background: white; padding: 5px; border-radius: 8px; min-width: 110px; text-align: center;"></div>
             </div>
             
-            <div class="invoice-header" style="background: linear-gradient(135deg, #4361ee, #3f37c9); color: white; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px;">
+            <div class="invoice-header" style="background: #fff; color: #1a1a1a; border: 2px solid #4361ee; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px;">
                 <h2 style="font-size: 1.1em; margin-bottom: 3px;"><i class="fas fa-file-invoice"></i> فاتورة رسمية - ${invoiceTypeText}</h2>
-                <p style="font-size: 0.8em; margin-top: 3px; color: #f0f0f0;"><i class="fas fa-tag"></i> ${inv['invoice-type-id'] || 'غير محدد'}</p>
+                <p style="font-size: 0.8em; margin-top: 3px; color: #333;"><i class="fas fa-tag"></i> ${inv['invoice-type-id'] || 'غير محدد'}</p>
                 <p style="margin-top: 3px; font-size: 0.8em;">
                     <span class="invoice-number-bold">${inv['final-number'] || 'غير محدد'}</span>
                     ${inv['draft-number'] ? `| <span class="invoice-number-bold">${inv['draft-number']}</span>` : ''} 
@@ -1041,9 +1041,8 @@ window.printInvoice = function() {
                 display: flex; 
                 align-items: center; 
                 justify-content: space-between;
-                background: #fff; 
-                color: #1a1a1a; 
-                border: 2px solid #1e3c72; 
+                background: linear-gradient(135deg, #4361ee, #3f37c9); 
+                color: white; 
                 padding: 15px 20px; 
                 border-radius: 10px; 
                 margin-bottom: 15px; 
@@ -1056,7 +1055,7 @@ window.printInvoice = function() {
                 display: flex; 
                 align-items: center; 
                 justify-content: center; 
-                border: 2px solid #1e3c72; 
+                border: 3px solid #ffd700; 
                 overflow: hidden; 
                 padding: 0; 
                 box-shadow: 0 4px 10px rgba(0,0,0,0.2);
@@ -1068,8 +1067,9 @@ window.printInvoice = function() {
                 border-radius: 50%; 
             }
             .invoice-header { 
-                background: linear-gradient(135deg, #4361ee, #3f37c9); 
-                color: white; 
+                background: #fff; 
+                color: #1a1a1a; 
+                border: 2px solid #4361ee; 
                 padding: 12px; 
                 text-align: center; 
                 border-radius: 8px; 
