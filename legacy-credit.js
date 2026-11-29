@@ -317,7 +317,7 @@ function showCreditDetails(serial) {
         <div class="invoice-container" id="creditPrint" style="max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
             <style>
                 /* نفس الاستايلات السابقة */
-                .credit-detail-header { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
+                .credit-detail-header { background: #fff; color: #1a1a1a; border: 2px solid #1e3c72; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
                 .credit-detail-title { background: linear-gradient(135deg, #f72585, #b5179e); color: white; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px; }
                 .credit-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px; }
                 .credit-info-box { background: #f8f9fa; padding: 12px; border-radius: 8px; border-right: 4px solid #f72585; }
@@ -335,7 +335,7 @@ function showCreditDetails(serial) {
                         ${logoSrc ? `<img src="${logoSrc}" alt="DCHC Logo" class="company-logo-image">` : '<i class="fas fa-ship" style="font-size: 2em; color: #1e3c72;"></i>'}
                     </div>
                     <div>
-                        <h2 style="color: #ffd700; margin: 0;">${COMPANY_INFO.name}</h2>
+                        <h2 style="color: #1e3c72; margin: 0;">${COMPANY_INFO.name}</h2>
                         <p style="margin: 3px 0; font-size: 0.8em;">${COMPANY_INFO.nameEn}</p>
                     </div>
                 </div>

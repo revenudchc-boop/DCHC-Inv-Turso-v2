@@ -1162,8 +1162,9 @@ table tr:last-child td {
     display: flex;
     align-items: center;
     gap: 20px;
-    background: linear-gradient(135deg, #1e3c72, #2a5298);
-    color: white;
+    background: #fff;
+    border: 2px solid #1e3c72;
+    color: #1a1a1a;
     padding: 20px;
     border-radius: 10px;
     margin-bottom: 20px;
@@ -3401,3 +3402,8 @@ body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { dis
 .chip b { cursor:pointer; font-size:1.15em; line-height:1; opacity:.6; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; }
 .chip b:hover { opacity:1; color:#ef4444; background:#ef444422; }
 @media (max-width:640px){ .chips-field { grid-column: span 1; } }
+/* white framed company header (saves ink when printing); QR sits on white with a quiet zone */
+.invoice-company-header, .credit-detail-header { background: #fff !important; color: #1a1a1a !important; border: 2px solid #1e3c72 !important; }
+.invoice-company-header h2, .credit-detail-header h2 { color: #1e3c72 !important; }
+.invoice-company-header i, .credit-detail-header i { color: #1e3c72 !important; }
+.invoice-company-header [id^="qrcode-container"] { padding: 8px !important; }
