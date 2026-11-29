@@ -62,7 +62,8 @@ window.openPaymentFile = async function (pid, fid) {
 };
 
 /* ---- account pickers and per-customer data ---- */
-async function accountList() { try { return (await DCHC.api.accounts()).accounts || []; } catch { return []; } }
+var _acctP = null;
+async function accountList() { if (!_acctP) _acctP = DCHC.api.accounts().then((d) => d.accounts || []).catch(() => { _acctP = null; return []; }); return _acctP; }
 async function loadCustomerData(account) {
   const d = await DCHC.api.statementData(account);
   invoicesData = d.invoices.map(lightInvoice);
@@ -76,7 +77,7 @@ async function loadPaymentCustomers() {
   const select = document.getElementById('paymentCustomer');
   select.innerHTML = '<option value="">اختر العميل...</option>';
   const list = await accountList();
-  list.forEach((c) => (select.innerHTML += `<option value="${c}">${c}</option>`));
+  list.forEach((c) => select.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`));
   if (currentUser.userType !== 'admin' && list.length) { select.value = list[0]; onPaymentCustomerChange(); }
 }
 window.onPaymentCustomerChange = async function () {

@@ -74,20 +74,20 @@ function loadPaymentCustomers() {
         }).filter(c => c))];
         customers.sort();
         customers.forEach(c => {
-            select.innerHTML += `<option value="${c}">${c}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
         });
     } else {
         // ✅ استخدام customerIds الخاصة بالمستخدم
         if (currentUser.customerIds && currentUser.customerIds.length > 0) {
             currentUser.customerIds.forEach(id => {
-                select.innerHTML += `<option value="${id}">${id}</option>`;
+                select.insertAdjacentHTML('beforeend', `<option value="${id}">${id}</option>`);
             });
             select.value = currentUser.customerIds[0];
         } else if (currentUser.contractCustomerId) {
-            select.innerHTML += `<option value="${currentUser.contractCustomerId}">${currentUser.contractCustomerId}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${currentUser.contractCustomerId}">${currentUser.contractCustomerId}</option>`);
             select.value = currentUser.contractCustomerId;
         } else if (currentUser.taxNumber) {
-            select.innerHTML += `<option value="${currentUser.taxNumber}">${currentUser.taxNumber}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${currentUser.taxNumber}">${currentUser.taxNumber}</option>`);
             select.value = currentUser.taxNumber;
         }
     }
@@ -478,16 +478,16 @@ window.openAccountStatement = async function(customerId) {
             ).filter(c => c))];
             allCustomers.sort();
             allCustomers.forEach(id => {
-                select.innerHTML += `<option value="${id}" ${id === customerId ? 'selected' : ''}>${id}</option>`;
+                select.insertAdjacentHTML('beforeend', `<option value="${id}" ${id === customerId ? 'selected' : ''}>${id}</option>`);
             });
         } else if (currentUser.customerIds && currentUser.customerIds.length > 0) {
             currentUser.customerIds.forEach(id => {
-                select.innerHTML += `<option value="${id}" ${id === customerId ? 'selected' : ''}>${id}</option>`;
+                select.insertAdjacentHTML('beforeend', `<option value="${id}" ${id === customerId ? 'selected' : ''}>${id}</option>`);
             });
         } else if (currentUser.contractCustomerId) {
-            select.innerHTML += `<option value="${currentUser.contractCustomerId}" selected>${currentUser.contractCustomerId}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${currentUser.contractCustomerId}" selected>${currentUser.contractCustomerId}</option>`);
         } else {
-            select.innerHTML += `<option value="${currentUser.taxNumber}" selected>${currentUser.taxNumber}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${currentUser.taxNumber}" selected>${currentUser.taxNumber}</option>`);
         }
     }
     
@@ -1243,7 +1243,7 @@ window.openOpeningBalanceModal = function() {
         ).filter(c => c))];
         customers.sort();
         customers.forEach(c => {
-            select.innerHTML += `<option value="${c}">${c}</option>`;
+            select.insertAdjacentHTML('beforeend', `<option value="${c}">${c}</option>`);
         });
     }
     
