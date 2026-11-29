@@ -3388,8 +3388,16 @@ body.qr-mode [onclick^="navigateInvoice"], body.qr-mode #invoiceModal .close-but
 body.qr-mode { background: #f0f2f5; }
 body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { display: none !important; }
 
-.chips-box { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:6px; border:1px solid var(--border, #cbd5e1); border-radius:8px; min-height:42px; }
-.chips-box .chips-in { flex:1; min-width:140px; border:none !important; outline:none; background:transparent; padding:6px; box-shadow:none !important; }
-.chip { display:inline-flex; align-items:center; gap:6px; background:#4361ee22; color:inherit; border:1px solid #4361ee66; border-radius:999px; padding:3px 6px 3px 10px; font-size:.9em; }
-.chip b { cursor:pointer; font-size:1.2em; line-height:1; opacity:.7; padding:0 4px; }
-.chip b:hover { opacity:1; color:#ef4444; }
+
+.chips-field { grid-column: span 2; }
+.chips-box { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:4px 6px; border:1px solid var(--border, #cbd5e1); border-radius:8px; min-height:40px; background:var(--input-bg, transparent); transition:border-color .15s, box-shadow .15s; }
+.chips-box:hover { border-color:#4361ee99; }
+.chips-box:focus-within { border-color:#4361ee; box-shadow:0 0 0 3px #4361ee33; }
+.chips-box > span[id$="Chips"] { display:contents; }
+.chips-box .chips-in { flex:1 1 120px; min-width:120px; height:30px; border:none !important; outline:none; background:transparent; padding:0 6px; box-shadow:none !important; color:inherit; }
+.chips-box .btn { height:30px; padding:0 12px; margin:0; flex:none; }
+.chip { display:inline-flex; align-items:center; gap:4px; height:28px; background:#4361ee22; color:inherit; border:1px solid #4361ee66; border-radius:999px; padding:0 4px 0 10px; font-size:.9em; line-height:1; }
+[dir="rtl"] .chip, html[dir="rtl"] .chip { padding:0 10px 0 4px; flex-direction:row-reverse; }
+.chip b { cursor:pointer; font-size:1.15em; line-height:1; opacity:.6; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; }
+.chip b:hover { opacity:1; color:#ef4444; background:#ef444422; }
+@media (max-width:640px){ .chips-field { grid-column: span 1; } }

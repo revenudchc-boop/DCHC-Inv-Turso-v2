@@ -649,7 +649,7 @@ async function loadUsers() {
 const CHIPS = {};
 function chipsHtml(id, values, label, placeholder, listId) {
   CHIPS[id] = [...new Set((values || []).map((x) => String(x).trim()).filter(Boolean))];
-  return `<div class="search-field"><label>${label}</label>
+  return `<div class="search-field chips-field"><label>${label}</label>
     <div class="chips-box" id="${id}Box"><span id="${id}Chips"></span>
       <input id="${id}In" class="chips-in" placeholder="${placeholder}" ${listId ? `list="${listId}"` : ''} autocomplete="off">
       <button type="button" class="btn btn-outline btn-sm" id="${id}Add" title="إضافة">+ إضافة</button></div></div>`;
@@ -693,8 +693,8 @@ function userForm(u) {
         <option value="disabled" ${u && u.status === 'disabled' ? 'selected' : ''}>موقوف</option></select></div>
       <div class="search-field"><label>الرقم الضريبي</label><input id="uTax" value="${v('taxNumber')}"></div>
       <div class="search-field"><label>عميل العقد</label><input id="uContract" value="${v('contractCustomerId')}"></div>
-      ${chipsHtml('uCustIds', u && u.customerIds, 'العملاء المرتبطون (اكتب للبحث ثم Enter)', 'اسم العميل...', 'custList')}
-      ${chipsHtml('uAddEmails', u && u.additionalEmails, 'بريد إضافي', 'name@example.com', '')}
+      ${chipsHtml('uCustIds', u && u.customerIds, 'العملاء المرتبطون', 'ابحث أو اكتب ثم Enter', 'custList')}
+      ${chipsHtml('uAddEmails', u && u.additionalEmails, 'بريد إضافي', 'أدخل بريدًا ثم Enter', '')}
     </div><datalist id="custList"></datalist>`, [
     { label: 'حفظ', cls: 'btn-primary', onClick: async () => {
       const body = {
