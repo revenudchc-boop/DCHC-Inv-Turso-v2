@@ -765,6 +765,7 @@ $('#menuToggle').onclick = () => $('#sidebar').classList.toggle('open');
 $('#themeToggle').onclick = () => {
   const dark = document.body.classList.toggle('dark-mode');
   document.body.classList.toggle('light-mode', !dark);
+  try { localStorage.setItem('dchc_theme', dark ? 'dark' : 'light'); } catch (e) {}
 };
 $$('[data-login-tab]').forEach((b) => (b.onclick = () => {
   $$('[data-login-tab]').forEach((x) => x.classList.remove('active'));

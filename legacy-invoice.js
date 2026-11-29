@@ -783,7 +783,7 @@ if (isPostponed) {
         <div class="invoice-container" id="invoicePrint" style="max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
             ${printStyles}
             
-            <div class="invoice-company-header" style="display: flex; align-items: center; justify-content: space-between; background: #eaeefd; color: #1a1a1a; border: 2px solid #4361ee; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px;">
+            <div class="invoice-company-header" style="display: flex; align-items: center; justify-content: space-between; background: #dde3fc; color: #1a1a1a; border: 2px solid #4361ee; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px;">
                 <div style="display: flex; align-items: center; gap: 15px;">
                     <div class="company-logo-container" style="width: 80px; height: 80px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid #ffd700; overflow: hidden; padding: 0; box-shadow: 0 4px 10px rgba(0,0,0,0.2);">
                         ${logoSrc ? 
@@ -1041,7 +1041,7 @@ window.printInvoice = function() {
                 display: flex; 
                 align-items: center; 
                 justify-content: space-between;
-                background: #eaeefd; 
+                background: #dde3fc; 
                 color: #1a1a1a; 
                 border: 2px solid #4361ee; 
                 padding: 15px 20px; 

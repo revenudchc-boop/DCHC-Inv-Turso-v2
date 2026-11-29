@@ -317,7 +317,7 @@ function showCreditDetails(serial) {
         <div class="invoice-container" id="creditPrint" style="max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
             <style>
                 /* نفس الاستايلات السابقة */
-                .credit-detail-header { background: #fde9f2; color: #1a1a1a; border: 2px solid #f72585; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
+                .credit-detail-header { background: #fed8e9; color: #1a1a1a; border: 2px solid #f72585; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
                 .credit-detail-title { background: #fff; color: #1a1a1a; border: 2px solid #f72585; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px; }
                 .credit-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px; }
                 .credit-info-box { background: #f8f9fa; padding: 12px; border-radius: 8px; border-right: 4px solid #f72585; }
@@ -700,7 +700,7 @@ function generateCreditPrintHTML(item) {
                 align-items: center;
                 margin-bottom: 20px;
                 padding: 12px 18px;
-                background: #fde9f2;
+                background: #fed8e9;
                 border: 2px solid #f72585;
                 border-radius: 8px;
                 -webkit-print-color-adjust: exact; print-color-adjust: exact;
