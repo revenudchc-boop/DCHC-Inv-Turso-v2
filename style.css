@@ -3430,3 +3430,9 @@ body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { dis
 .pay-table td:nth-child(2){white-space:normal;word-break:break-word;max-width:190px}
 .pay-table td:nth-child(1){white-space:nowrap}
 .table-container:has(.pay-table){overflow-x:auto}
+
+/* Data tables fit a laptop screen (1280-1366 px) so the last columns (pay button, totals) are not pushed off screen */
+#dataViewContainer table td,#dataViewContainer table th,
+.table-container table.data-table td,.table-container table.data-table th{padding:8px 4px !important;font-size:.78rem !important}
+#dataViewContainer table td:nth-child(6){white-space:normal;overflow-wrap:anywhere;min-width:120px}
+#dataViewContainer table td:nth-child(5),#dataViewContainer table td:nth-child(9){white-space:nowrap}
