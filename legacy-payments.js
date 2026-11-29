@@ -1076,11 +1076,11 @@ function renderPaymentsView() {
             <td>${p.date}</td>
             <td><span style="background:${statusColors[p.status]}; color:white; padding:3px 10px; border-radius:50px; font-size:0.85em;">${statusLabels[p.status] || p.status}</span></td>
             <td style="text-align:center;">
-                ${p.attachments && p.attachments.length > 0 ? 
-                    `<button class="action-btn" onclick="event.stopPropagation(); viewAttachments('${p.id}')" title="عرض المرفقات (${p.attachments.length})" style="background:#4cc9f0; color:white;">
-                        <i class="fas fa-paperclip"></i> ${p.attachments.length}
+                ${(p.attachmentCount || (p.attachments || []).length) > 0 ? 
+                    `<button class="action-btn" onclick="event.stopPropagation(); viewAttachments('${p.id}')" title="عرض المرفقات (${p.attachmentCount || p.attachments.length})" style="background:#4361ee; color:white; width:auto; padding:4px 10px; border-radius:8px; font-weight:700;">
+                        <i class="fas fa-paperclip"></i> ${p.attachmentCount || p.attachments.length}
                     </button>` : 
-                    '<span style="font-size:0.8em; color:#999;">-</span>'}
+                    '<span style="font-size:0.9em; color:#888;">-</span>'}
             </td>
             <td>
                 ${p.status === 'pending' && currentUser?.userType === 'admin' ? `
