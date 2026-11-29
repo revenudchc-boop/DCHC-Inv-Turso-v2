@@ -111,3 +111,13 @@ window.toggleAdvancedSearch = function () {
   body.style.display = open ? 'none' : 'block';
   if (icon) icon.style.transform = open ? 'rotate(0)' : 'rotate(180deg)';
 };
+
+/* Esc closes the top-most open dialog (extra: the old site only did it for a few overlays) */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const xd = document.getElementById('xDlg'); if (xd) { xd.remove(); return; }
+  const open = [...document.querySelectorAll('.modal')].filter((m) => m.id !== 'xDlg' && getComputedStyle(m).display !== 'none' && (m.classList.contains('show') || m.style.display === 'flex' || m.style.display === 'block'));
+  const m = open[open.length - 1]; if (!m) return;
+  if (m.id === 'modal') { document.getElementById('modal').classList.remove('show'); return; }
+  const c = m.querySelector('.close-button'); if (c) c.click(); else { m.style.display = 'none'; m.classList.remove('show'); }
+});
