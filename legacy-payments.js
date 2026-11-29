@@ -1043,7 +1043,7 @@ function renderPaymentsView() {
                     <span>إجمالي السدادات: <strong>${filteredPayments.length}</strong></span>
                 </div>
             </div>
-            <table class="data-table">
+            <table class="data-table pay-table">
                 <thead>
                     <tr>
                         <th>رقم السداد</th>

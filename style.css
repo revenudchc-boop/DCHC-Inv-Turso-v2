@@ -3423,3 +3423,10 @@ body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { dis
     .credit-detail-header, .credit-detail-header * { color: #1a1a1a !important; }
     .credit-detail-header h2 { color: #b5179e !important; }
 }
+
+/* Payments table: fit a laptop screen so the attachments and actions columns are visible without sideways scrolling */
+.pay-table{width:100%;table-layout:auto}
+.pay-table td,.pay-table th{padding:8px 6px;font-size:.82rem !important}
+.pay-table td:nth-child(2){white-space:normal;word-break:break-word;max-width:190px}
+.pay-table td:nth-child(1){white-space:nowrap}
+.table-container:has(.pay-table){overflow-x:auto}
