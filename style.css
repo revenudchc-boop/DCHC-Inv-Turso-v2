@@ -1162,8 +1162,9 @@ table tr:last-child td {
     display: flex;
     align-items: center;
     gap: 20px;
-    background: linear-gradient(135deg, #4361ee, #3f37c9);
-    color: white;
+    background: #eaeefd;
+    border: 2px solid #4361ee;
+    color: #1a1a1a;
     padding: 20px;
     border-radius: 10px;
     margin-bottom: 20px;
@@ -3407,9 +3408,18 @@ body.qr-mode > *:not(#invoiceModal):not(#qrErr):not(script):not(#toastBox) { dis
 .invoice-company-header [id^="qrcode-container"] { background: #fff !important; padding: 8px !important; }
 .invoice-header, .invoice-header h2, .invoice-header p, .invoice-header span { color: #1a1a1a !important; }
 .credit-detail-title, .credit-detail-title h2, .credit-detail-title p { color: #1a1a1a !important; }
+/* light tint company block (saves ink); print keeps the tint exactly */
+.invoice-company-header, .credit-detail-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.invoice-company-header, .invoice-company-header span { color: #1a1a1a !important; }
+.invoice-company-header h2 { color: #2f3fb8 !important; }
+.invoice-company-header i { color: #4361ee !important; }
+.credit-detail-header, .credit-detail-header p { color: #1a1a1a !important; }
+.credit-detail-header h2 { color: #b5179e !important; }
 @media print {
     .invoice-company-header, .credit-detail-header { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    #invoicePrint .invoice-company-header, #invoicePrint .invoice-company-header *,
-    .credit-detail-header, .credit-detail-header * { color: #ffffff !important; }
-    #invoicePrint .invoice-company-header [id^="qrcode-container"], #invoicePrint .invoice-company-header [id^="qrcode-container"] * { color: #000000 !important; }
+    #invoicePrint .invoice-company-header, #invoicePrint .invoice-company-header * { color: #1a1a1a !important; }
+    #invoicePrint .invoice-company-header h2 { color: #2f3fb8 !important; }
+    #invoicePrint .invoice-company-header i { color: #4361ee !important; }
+    .credit-detail-header, .credit-detail-header * { color: #1a1a1a !important; }
+    .credit-detail-header h2 { color: #b5179e !important; }
 }

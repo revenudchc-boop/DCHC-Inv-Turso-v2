@@ -317,7 +317,7 @@ function showCreditDetails(serial) {
         <div class="invoice-container" id="creditPrint" style="max-width: 1100px; margin: 0 auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
             <style>
                 /* نفس الاستايلات السابقة */
-                .credit-detail-header { background: linear-gradient(135deg, #f72585, #b5179e); color: white; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
+                .credit-detail-header { background: #fde9f2; color: #1a1a1a; border: 2px solid #f72585; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; }
                 .credit-detail-title { background: #fff; color: #1a1a1a; border: 2px solid #f72585; padding: 12px; text-align: center; border-radius: 8px; margin-bottom: 15px; }
                 .credit-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 15px; }
                 .credit-info-box { background: #f8f9fa; padding: 12px; border-radius: 8px; border-right: 4px solid #f72585; }
@@ -335,7 +335,7 @@ function showCreditDetails(serial) {
                         ${logoSrc ? `<img src="${logoSrc}" alt="DCHC Logo" class="company-logo-image">` : '<i class="fas fa-ship" style="font-size: 2em; color: #1e3c72;"></i>'}
                     </div>
                     <div>
-                        <h2 style="color: #fff; margin: 0;">${COMPANY_INFO.name}</h2>
+                        <h2 style="color: #b5179e; margin: 0;">${COMPANY_INFO.name}</h2>
                         <p style="margin: 3px 0; font-size: 0.8em;">${COMPANY_INFO.nameEn}</p>
                     </div>
                 </div>
@@ -699,8 +699,11 @@ function generateCreditPrintHTML(item) {
                 justify-content: space-between;
                 align-items: center;
                 margin-bottom: 20px;
-                padding-bottom: 10px;
-                border-bottom: 2px solid #e0e0e0;
+                padding: 12px 18px;
+                background: #fde9f2;
+                border: 2px solid #f72585;
+                border-radius: 8px;
+                -webkit-print-color-adjust: exact; print-color-adjust: exact;
             }
             .logo-area {
                 display: flex;
@@ -719,11 +722,12 @@ function generateCreditPrintHTML(item) {
                 border: 2px solid #ffd700;
             }
             .logo img { width: 100%; height: 100%; object-fit: cover; }
-            .company-info h2 { margin: 0; color: #1e3c72; }
+            .company-info h2 { margin: 0; color: #b5179e; }
             .company-info p { margin: 5px 0; font-size: 0.8em; color: #555; }
             .title {
-                background: #f72585;
-                color: white;
+                background: #fff;
+                border: 2px solid #f72585;
+                color: #1a1a1a;
                 padding: 10px;
                 text-align: center;
                 border-radius: 8px;
