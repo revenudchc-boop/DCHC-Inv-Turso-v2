@@ -21,18 +21,23 @@ window.closeReports = function() {
     document.getElementById('pagination').style.display = 'flex';
 };
 
+
+function __cur(x, m) { const c = m.cur || (m.cur = {}); const e = c[x.currency] || (c[x.currency] = { count: 0, total: 0, taxes: 0 }); e.count += x.count; e.total += x.total; e.taxes += x.taxes; m.count = (m.count || 0) + x.count; }
+function __fmt(m, f) { const parts = ['EGP', 'USAD'].filter(k => m.cur && m.cur[k]).map(k => formatNumberWithCommas(f(m.cur[k]).toFixed(2)) + ' ' + k); return parts.length ? parts.join('<br>') : '-'; }
+function __tot(map) { const t = {}; map.forEach(m => Object.keys(m.cur || {}).forEach(k => { t[k] = (t[k] || 0) + m.cur[k].total; })); return ['EGP', 'USAD'].filter(k => t[k] != null).map(k => formatNumberWithCommas(t[k].toFixed(2)) + ' ' + k).join(' + ') || '0'; }
+function __rank(m) { const e = m.cur || {}; return (e.EGP ? e.EGP.total : 0) + (e.USAD ? e.USAD.total * 48.0215 : 0); } // ordering only, never shown
 async function generateDailyReport() {
     const __g = await window.__reportGroups('daily');
     document.getElementById('reportTitle').textContent = 'التقارير اليومية';
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const daily = new Map();
-    __g.forEach(x => { const f = x.key ? new Date(x.key).toLocaleDateString('ar-EG') : 'غير محدد'; daily.set(f, { count:x.count, total:x.total, taxes:x.taxes }); });
+    __g.forEach(x => { const f = x.key ? new Date(x.key).toLocaleDateString('ar-EG') : 'غير محدد'; const m = daily.get(f) || {}; __cur(x, m); daily.set(f, m); });
     const sorted = Array.from(daily.entries()).sort((a,b) => new Date(b[0]) - new Date(a[0]));
-    const totalAmount = Array.from(daily.values()).reduce((s,d) => s + d.total, 0);
+    const totalAmount = 0;
     let html = `<div class="report-card"><h3><i class="fas fa-calendar-day"></i> إحصائيات يومية</h3>
-        <div class="report-stats">${[['عدد الأيام',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['المتوسط اليومي',formatNumberWithCommas((totalAmount/(sorted.length||1)).toFixed(2))+' جنيه'],['إجمالي المبالغ',formatNumberWithCommas(totalAmount.toFixed(2))+' جنيه']].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
+        <div class="report-stats">${[['عدد الأيام',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['إجمالي المبالغ',__tot(daily)]].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
     html += '<h4>تفاصيل يومية</h4><table class="report-table"><thead><tr><th>التاريخ</th><th>عدد الفواتير</th><th>إجمالي المبالغ</th><th>الضرائب</th><th>المتوسط</th></tr></thead><tbody>';
-    sorted.forEach(([date,data]) => html += `<tr><td>${date}</td><td>${data.count}</td><td>${formatNumberWithCommas(data.total.toFixed(2))}</td><td>${formatNumberWithCommas(data.taxes.toFixed(2))}</td><td>${formatNumberWithCommas((data.total/data.count).toFixed(2))}</td></tr>`);
+    sorted.forEach(([date,data]) => html += `<tr><td>${date}</td><td>${data.count}</td><td>${__fmt(data,e=>e.total)}</td><td>${__fmt(data,e=>e.taxes)}</td><td>${__fmt(data,e=>e.total/e.count)}</td></tr>`);
     html += '</tbody></table></div>';
     document.getElementById('reportContent').innerHTML = html;
 }
@@ -42,13 +47,13 @@ async function generateMonthlyReport() {
     document.getElementById('reportTitle').textContent = 'التقارير الشهرية';
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const monthly = new Map();
-    __g.forEach(x => { const d = x.key ? new Date(x.key + '-01') : new Date(); monthly.set(x.key || '-', { name: d.toLocaleDateString('ar-EG', { year:'numeric', month:'long' }), count:x.count, total:x.total, taxes:x.taxes }); });
+    __g.forEach(x => { const d = x.key ? new Date(x.key + '-01') : new Date(); const m = monthly.get(x.key || '-') || { name: d.toLocaleDateString('ar-EG', { year:'numeric', month:'long' }) }; __cur(x, m); monthly.set(x.key || '-', m); });
     const sorted = Array.from(monthly.entries()).sort((a,b) => b[0].localeCompare(a[0]));
-    const totalAmount = Array.from(monthly.values()).reduce((s,d) => s + d.total, 0);
+    const totalAmount = 0;
     let html = `<div class="report-card"><h3><i class="fas fa-calendar-alt"></i> إحصائيات شهرية</h3>
-        <div class="report-stats">${[['عدد الأشهر',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['المتوسط الشهري',formatNumberWithCommas((totalAmount/(sorted.length||1)).toFixed(2))+' جنيه'],['إجمالي المبالغ',formatNumberWithCommas(totalAmount.toFixed(2))+' جنيه']].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
+        <div class="report-stats">${[['عدد الأشهر',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['إجمالي المبالغ',__tot(monthly)]].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
     html += '<table class="report-table"><thead><tr><th>الشهر</th><th>عدد الفواتير</th><th>إجمالي المبالغ</th><th>الضرائب</th><th>المتوسط</th></tr></thead><tbody>';
-    sorted.forEach(([_,data]) => html += `<tr><td>${data.name}</td><td>${data.count}</td><td>${formatNumberWithCommas(data.total.toFixed(2))}</td><td>${formatNumberWithCommas(data.taxes.toFixed(2))}</td><td>${formatNumberWithCommas((data.total/data.count).toFixed(2))}</td></tr>`);
+    sorted.forEach(([_,data]) => html += `<tr><td>${data.name}</td><td>${data.count}</td><td>${__fmt(data,e=>e.total)}</td><td>${__fmt(data,e=>e.taxes)}</td><td>${__fmt(data,e=>e.total/e.count)}</td></tr>`);
     html += '</tbody></table></div>';
     document.getElementById('reportContent').innerHTML = html;
 }
@@ -58,13 +63,13 @@ async function generateCustomerReport() {
     document.getElementById('reportTitle').textContent = 'تقارير العملاء';
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const cust = new Map();
-    __g.forEach(x => cust.set(x.key || 'غير معروف', { count:x.count, total:x.total, taxes:x.taxes }));
-    const sorted = Array.from(cust.entries()).sort((a,b) => b[1].total - a[1].total);
-    const totalAmount = sorted.reduce((s,[_,d]) => s + d.total, 0);
+    __g.forEach(x => { const k = x.key || 'غير معروف'; const m = cust.get(k) || {}; __cur(x, m); cust.set(k, m); });
+    const sorted = Array.from(cust.entries()).sort((a,b) => __rank(b[1]) - __rank(a[1]));
+    const totalAmount = 0;
     let html = `<div class="report-card"><h3><i class="fas fa-users"></i> إحصائيات العملاء</h3>
-        <div class="report-stats">${[['عدد العملاء',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['أعلى عميل',sorted.length?sorted[0][0].substring(0,20):'لا يوجد'],['إجمالي المبالغ',formatNumberWithCommas(totalAmount.toFixed(2))+' جنيه']].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
+        <div class="report-stats">${[['عدد العملاء',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['أعلى عميل',sorted.length?sorted[0][0].substring(0,20):'لا يوجد'],['إجمالي المبالغ',__tot(cust)]].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
     html += '<table class="report-table"><thead><tr><th>العميل</th><th>عدد الفواتير</th><th>إجمالي المبالغ</th><th>الضرائب</th><th>المتوسط</th></tr></thead><tbody>';
-    sorted.forEach(([customer,data]) => html += `<tr><td>${customer.substring(0,30)}</td><td>${data.count}</td><td>${formatNumberWithCommas(data.total.toFixed(2))}</td><td>${formatNumberWithCommas(data.taxes.toFixed(2))}</td><td>${formatNumberWithCommas((data.total/data.count).toFixed(2))}</td></tr>`);
+    sorted.forEach(([customer,data]) => html += `<tr><td>${customer.substring(0,30)}</td><td>${data.count}</td><td>${__fmt(data,e=>e.total)}</td><td>${__fmt(data,e=>e.taxes)}</td><td>${__fmt(data,e=>e.total/e.count)}</td></tr>`);
     html += '</tbody></table></div>';
     document.getElementById('reportContent').innerHTML = html;
 }
@@ -74,13 +79,13 @@ async function generateVesselReport() {
     document.getElementById('reportTitle').textContent = 'تقارير السفن';
     if (!__g.length) { document.getElementById('reportContent').innerHTML = '<div class="no-data">لا توجد بيانات</div>'; return; }
     const vessel = new Map();
-    __g.forEach(x => vessel.set(x.key || 'غير معروف', { count:x.count, total:x.total, taxes:x.taxes }));
-    const sorted = Array.from(vessel.entries()).sort((a,b) => b[1].total - a[1].total);
-    const totalAmount = sorted.reduce((s,[_,d]) => s + d.total, 0);
+    __g.forEach(x => { const k = x.key || 'غير معروف'; const m = vessel.get(k) || {}; __cur(x, m); vessel.set(k, m); });
+    const sorted = Array.from(vessel.entries()).sort((a,b) => __rank(b[1]) - __rank(a[1]));
+    const totalAmount = 0;
     let html = `<div class="report-card"><h3><i class="fas fa-ship"></i> إحصائيات السفن</h3>
-        <div class="report-stats">${[['عدد السفن',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['أكثر سفينة',sorted.length?sorted[0][0]:'لا يوجد'],['إجمالي المبالغ',formatNumberWithCommas(totalAmount.toFixed(2))+' جنيه']].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
+        <div class="report-stats">${[['عدد السفن',sorted.length],['إجمالي الفواتير',__g.reduce((a,x)=>a+x.count,0)],['أكثر سفينة',sorted.length?sorted[0][0]:'لا يوجد'],['إجمالي المبالغ',__tot(vessel)]].map(([l,v])=>`<div class="stat-item"><div class="stat-label">${l}</div><div class="stat-value">${v}</div></div>`).join('')}</div>`;
     html += '<table class="report-table"><thead><tr><th>السفينة</th><th>عدد الفواتير</th><th>إجمالي المبالغ</th><th>الضرائب</th><th>المتوسط</th></tr></thead><tbody>';
-    sorted.forEach(([vessel,data]) => html += `<tr><td>${vessel}</td><td>${data.count}</td><td>${formatNumberWithCommas(data.total.toFixed(2))}</td><td>${formatNumberWithCommas(data.taxes.toFixed(2))}</td><td>${formatNumberWithCommas((data.total/data.count).toFixed(2))}</td></tr>`);
+    sorted.forEach(([vessel,data]) => html += `<tr><td>${vessel}</td><td>${data.count}</td><td>${__fmt(data,e=>e.total)}</td><td>${__fmt(data,e=>e.taxes)}</td><td>${__fmt(data,e=>e.total/e.count)}</td></tr>`);
     html += '</tbody></table></div>';
     document.getElementById('reportContent').innerHTML = html;
 }
